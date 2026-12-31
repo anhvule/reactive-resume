@@ -2,17 +2,18 @@ import type { EntryWriter } from "./fields";
 import type { Entry } from "./model";
 import type { CustomSectionType, RoleItem, Website } from "@reactive-resume/schema/resume/data";
 import type { DateFormatChoice, ResumeDates } from "@reactive-resume/schema/resume/dates";
-import type { ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { i18n } from "@lingui/core";
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { EMPTY_RESUME_DATES } from "@reactive-resume/schema/resume/dates";
 import { Button } from "@reactive-resume/ui/components/button";
-import { FormControl, FormItem, FormLabel } from "@reactive-resume/ui/components/form";
+import { FormControl, FormDescription, FormItem, FormLabel } from "@reactive-resume/ui/components/form";
 import { Icon } from "@reactive-resume/ui/components/icon";
 import { IconButton } from "@reactive-resume/ui/components/icon-button";
 import { PopoverTrigger } from "@reactive-resume/ui/components/popover";
+import { Textarea } from "@reactive-resume/ui/components/textarea";
 import { generateId } from "@reactive-resume/utils/string";
 import { useEditorStore } from "../store";
 import { DatesField } from "./dates-field";
@@ -141,6 +142,68 @@ function Keywords({ entry, write, label }: FieldSetProps & { label: ReactNode })
 					/>
 				}
 			/>
+		</FormItem>
+	);
+}
+
+const KEYWORD_SEPARATOR = ", ";
+
+const parseKeywords = (value: string) =>
+	value
+		.split(",")
+		.map((keyword) => keyword.trim())
+		.filter(Boolean);
+
+type KeywordsTextFieldProps = Omit<ComponentProps<typeof Textarea>, "value" | "onChange"> & {
+	value: string[];
+	onChange: (value: string[]) => void;
+};
+
+/**
+ * Keywords stay a string[] in the resume data; this field holds the raw text locally so commas and
+ * spaces can be typed freely, and pushes the parsed array up on every keystroke.
+ */
+function KeywordsTextField({ value, onChange, ...props }: KeywordsTextFieldProps) {
+	const joined = value.join(KEYWORD_SEPARATOR);
+	const [draft, setDraft] = useState(joined);
+	// Undo, AI edits and the like change the keywords from outside; the draft no longer applies then.
+	const text = parseKeywords(draft).join(KEYWORD_SEPARATOR) === joined ? draft : joined;
+
+	return (
+		<Textarea
+			{...props}
+			rows={4}
+			value={text}
+			onChange={(event) => {
+				setDraft(event.target.value);
+				onChange(parseKeywords(event.target.value));
+			}}
+		/>
+	);
+}
+
+/** Skill keywords are edited as comma-separated text; interests keep the chips. */
+function SkillKeywords({ entry, write }: FieldSetProps) {
+	return (
+		<FormItem className="col-span-full">
+			<FormLabel>
+				<Trans>Keywords</Trans>
+			</FormLabel>
+			<FormControl
+				render={
+					<KeywordsTextField
+						value={valuesOf(entry).keywords ?? []}
+						onChange={(keywords) =>
+							write("keywords", (target) => {
+								target.keywords = keywords;
+							})
+						}
+					/>
+				}
+			/>
+			<FormDescription>
+				<Trans>Separate each keyword with a comma.</Trans>
+			</FormDescription>
 		</FormItem>
 	);
 }
@@ -433,7 +496,7 @@ export function EntryFields({
 				<>
 					<Text {...props} field="name" label={<Trans>Name</Trans>} autoFocus={autoFocus} />
 					<Text {...props} field="proficiency" label={<Trans>Proficiency</Trans>} />
-					<Keywords {...props} label={<Trans>Keywords</Trans>} />
+					<SkillKeywords {...props} />
 					<MoreOptions>
 						<Level {...props} />
 						<IconAndColor {...props} />

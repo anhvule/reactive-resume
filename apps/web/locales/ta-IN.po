@@ -18325,6 +18325,10 @@ msgctxt "What went to the AI provider with a message"
 msgid "Sent with your message"
 msgstr "உங்கள் செய்தியுடன் அனுப்பியது"
 
+#: src/features/resume/editor/write/entries.tsx
+msgid "Separate each keyword with a comma."
+msgstr ""
+
 #: src/features/career/workspace/prepare-review.tsx
 msgid "Separate questions with a blank line. Up to five questions, 2,000 characters each."
 msgstr "கேள்விகளை வெற்று வரியால் பிரியுங்கள். அதிகபட்சம் ஐந்து கேள்விகள்; ஒவ்வொன்றும் 2,000 எழுத்துகள்."

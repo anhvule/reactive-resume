@@ -65,3 +65,33 @@ it("edits an experience entry's company description under More options", () => {
 	write.mock.lastCall?.[1]?.(entry);
 	expect(entry.companyDescription).toBe("Independent design studio");
 });
+
+it("edits skill keywords as comma-separated text and keeps what is typed", () => {
+	i18n.load("en", {});
+	i18n.activate("en");
+	const entry = structuredClone(sampleResumeData.sections.skills.items[0]);
+	if (!entry) throw Error("Missing sample skill");
+	entry.keywords = ["React", "Hono"];
+	const write = vi.fn((_field: string, mutate: (target: never) => void) => mutate(entry as never));
+	const fields = () => (
+		<I18nProvider i18n={i18n}>
+			<EntryFields type="skills" entry={{ ...entry }} write={write} page={{ locale: "en-GB" }} locked={false} />
+		</I18nProvider>
+	);
+	const { rerender } = render(fields());
+	const keywords = screen.getByLabelText("Keywords");
+	expect(keywords).toHaveValue("React, Hono");
+
+	fireEvent.change(keywords, { target: { value: "React, Hono, " } });
+	rerender(fields());
+	expect(entry.keywords).toEqual(["React", "Hono"]);
+	expect(keywords).toHaveValue("React, Hono, ");
+
+	fireEvent.change(keywords, { target: { value: "React,Hono , Node.js" } });
+	rerender(fields());
+	expect(entry.keywords).toEqual(["React", "Hono", "Node.js"]);
+
+	entry.keywords = ["Vue"];
+	rerender(fields());
+	expect(keywords).toHaveValue("Vue");
+});

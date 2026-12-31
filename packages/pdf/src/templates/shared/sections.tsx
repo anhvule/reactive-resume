@@ -1557,6 +1557,8 @@ const SkillsSection = ({ sectionId = "skills", sectionData }: ItemSectionProps<S
 	if (items.length === 0) return null;
 
 	const isInlineSkillsItem = "layout" in skills && skills.layout === "inline";
+	// Keywords match body size here rather than the default 0.875 `small` scale.
+	const keywordsStyle = { fontSize: data.metadata.typography.body.fontSize } satisfies Style;
 	const nameColumnStyle = isInlineSkillsItem ? inlineSkillsNameColumnStyle[placement] : undefined;
 
 	return (
@@ -1590,10 +1592,12 @@ const SkillsSection = ({ sectionId = "skills", sectionData }: ItemSectionProps<S
 								{hasSplitRowText(item.proficiency) && <Text semanticField="proficiency">{item.proficiency}</Text>}
 								{"keywordLayout" in skills && skills.keywordLayout === "list" ? (
 									item.keywords.map((keyword, index) => (
-										<Small key={index} semanticField="keywords">{`• ${keyword}`}</Small>
+										<Small key={index} semanticField="keywords" style={keywordsStyle}>{`• ${keyword}`}</Small>
 									))
 								) : (
-									<Small semanticField="keywords">{item.keywords.join(", ")}</Small>
+									<Small semanticField="keywords" style={keywordsStyle}>
+										{item.keywords.join(", ")}
+									</Small>
 								)}
 								{!skillLevelAfterName && isInlineSkillsItem && <LevelDisplay level={item.level} />}
 							</View>

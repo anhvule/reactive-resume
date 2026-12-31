@@ -126,7 +126,7 @@ describe("skill rating alignment (#3343)", () => {
 		const { rows, text } = await renderRatings({
 			columns: 3,
 			count: 12,
-			configure: (data) => setCss(data, "page { size: 300pt 220pt; }"),
+			configure: (data) => setCss(data, "page { size: 340pt 230pt; }"),
 		});
 		expect(rows.length).toBeGreaterThan(1);
 		expect(rows.flat()).toHaveLength(4);

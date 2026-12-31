@@ -18325,6 +18325,10 @@ msgctxt "What went to the AI provider with a message"
 msgid "Sent with your message"
 msgstr "आपके संदेश के साथ भेजा गया"
 
+#: src/features/resume/editor/write/entries.tsx
+msgid "Separate each keyword with a comma."
+msgstr ""
+
 #: src/features/career/workspace/prepare-review.tsx
 msgid "Separate questions with a blank line. Up to five questions, 2,000 characters each."
 msgstr "सवालों को एक खाली पंक्ति से अलग करें। अधिकतम पाँच सवाल, प्रत्येक में 2,000 अक्षर।"

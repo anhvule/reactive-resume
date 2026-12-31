@@ -18325,6 +18325,10 @@ msgctxt "What went to the AI provider with a message"
 msgid "Sent with your message"
 msgstr "隨你的訊息傳送"
 
+#: src/features/resume/editor/write/entries.tsx
+msgid "Separate each keyword with a comma."
+msgstr ""
+
 #: src/features/career/workspace/prepare-review.tsx
 msgid "Separate questions with a blank line. Up to five questions, 2,000 characters each."
 msgstr "用空白行分隔問題。最多五個問題，每個不超過 2,000 字元。"
