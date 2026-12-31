@@ -18325,6 +18325,10 @@ msgctxt "What went to the AI provider with a message"
 msgid "Sent with your message"
 msgstr "Ուղարկված է ձեր հաղորդագրությամբ"
 
+#: src/features/resume/editor/write/entries.tsx
+msgid "Separate each keyword with a comma."
+msgstr ""
+
 #: src/features/career/workspace/prepare-review.tsx
 msgid "Separate questions with a blank line. Up to five questions, 2,000 characters each."
 msgstr "Առանձնացրեք հարցերը դատարկ տողով: Մինչև հինգ հարց՝ յուրաքանչյուրը 2000 նիշ:"

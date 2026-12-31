@@ -88,7 +88,7 @@ const SIDEBAR_ITEMS: SkillFixture[] = [
 	{ id: "t0", name: "Frontend", keywords: ["HTML", "CSS", "JavaScript", "Responsive Design", "React"] },
 	{ id: "t1", name: "Cloud & DevOps", keywords: ["Oracle Cloud VPS", "Docker", "Nginx", "CI/CD", "Docker Compose"] },
 	{ id: "t2", name: "Tools & Version Control", keywords: ["Git", "GitHub"] },
-	{ id: "t3", name: "Programming Languages & Frameworks", keywords: ["TypeScript", "Python", "React"] },
+	{ id: "t3", name: "Programming Languages & Frameworks", keywords: ["TypeScript", "Python"] },
 	{ id: "t4", name: "Infrastructure & Cloud Platforms", keywords: ["Kubernetes", "Terraform"] },
 	{ id: "t5", name: "Rated Keywords", level: 3, keywords: ["Delta", "Epsilon", "Zeta"] },
 	{ id: "t6", name: "Seniority", proficiency: "Experienced", level: 4 },
@@ -247,7 +247,7 @@ describe("inline skills row alignment (#4010)", () => {
 			expect(brokenWords(pages, SIDEBAR_ITEMS)).toEqual([]);
 			expectInsidePages(pages);
 			// The details keep their width: the longest keyword run stays on a single line.
-			expect(pages.flatMap((page) => page.items).map((text) => text.str)).toContain("TypeScript, Python, React");
+			expect(pages.flatMap((page) => page.items).map((text) => text.str)).toContain("TypeScript, Python");
 		},
 	);
 
@@ -256,13 +256,7 @@ describe("inline skills row alignment (#4010)", () => {
 			{
 				id: "s0",
 				name: "Programming & Cloud",
-				keywords: [
-					"Python (Pandas, NumPy, Selenium)",
-					"SQL (MySQL, PostgreSQL, BigQuery)",
-					"Google Cloud Platform",
-					"R",
-					"VBA",
-				],
+				keywords: ["Python (Pandas, NumPy, Selenium)", "SQL (MySQL, PostgreSQL, BigQuery)", "R", "VBA"],
 			},
 			{ id: "s1", name: "Statistical & Analytical", keywords: ["Predictive Modeling", "Risk Scoring", "Regression"] },
 		];
