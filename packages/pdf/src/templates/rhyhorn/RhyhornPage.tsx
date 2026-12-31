@@ -240,7 +240,9 @@ const useRhyhornTemplate = (): RhyhornTemplate => {
 		const primary = rgbaStringToHex(metadata.design.colors.primary);
 		const colors: TemplateColorRoles = { foreground, background, primary };
 		const metrics = getTemplateMetrics(metadata.page);
-		const contactGap = metrics.gapX(0.5);
+		// Applied as both padding and margin either side of each item's separator, so the
+		// gap between two contact items is twice this value.
+		const contactGap = metrics.gapX(1.5);
 
 		const base = createBaseTemplateStyles({ metadata, foreground, background, r, metrics, picture });
 
@@ -288,7 +290,7 @@ const useRhyhornTemplate = (): RhyhornTemplate => {
 				rowGap: metrics.gapY(0.35),
 			},
 			headerName: {
-				fontSize: metadata.typography.heading.fontSize * 1.5,
+				fontSize: metadata.typography.heading.fontSize * 1.8,
 				lineHeight: headerNameLineHeight,
 			},
 			contactList: {

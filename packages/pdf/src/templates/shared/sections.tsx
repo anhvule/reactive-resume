@@ -1154,7 +1154,10 @@ const SkillsSection = ({ sectionId = "skills", sectionData }: ItemSectionProps<S
 
 						<View>
 							<Text semanticField="proficiency">{item.proficiency}</Text>
-							<Small semanticField="keywords">{item.keywords.join(", ")}</Small>
+							{/* Keywords match body size here rather than the default 0.875 `small` scale. */}
+							<Small semanticField="keywords" style={{ fontSize: data.metadata.typography.body.fontSize }}>
+								{item.keywords.join(", ")}
+							</Small>
 						</View>
 
 						<LevelDisplay level={item.level} />

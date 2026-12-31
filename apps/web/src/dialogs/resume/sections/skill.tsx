@@ -1,16 +1,18 @@
+import type { ComponentProps } from "react";
 import type z from "zod";
 import type { DialogProps } from "@/dialogs/store";
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import { PencilSimpleLineIcon, PlusIcon } from "@phosphor-icons/react";
 import { useStore } from "@tanstack/react-form";
+import { useEffect, useState } from "react";
 import { skillItemSchema } from "@reactive-resume/schema/resume/data";
 import { FormControl, FormDescription, FormItem, FormLabel, FormMessage } from "@reactive-resume/ui/components/form";
 import { Input } from "@reactive-resume/ui/components/input";
 import { PopoverTrigger } from "@reactive-resume/ui/components/popover";
 import { Slider } from "@reactive-resume/ui/components/slider";
+import { Textarea } from "@reactive-resume/ui/components/textarea";
 import { cn } from "@reactive-resume/utils/style";
-import { ChipInput } from "@/components/input/chip-input";
 import { ColorPicker } from "@/components/input/color-picker";
 import { IconPicker } from "@/components/input/icon-picker";
 import { useDialogStore } from "@/dialogs/store";
@@ -35,6 +37,42 @@ const defaultValues: FormValues = {
 	level: 0,
 	keywords: [],
 };
+
+const KEYWORD_SEPARATOR = ", ";
+
+const parseKeywords = (value: string) =>
+	value
+		.split(",")
+		.map((keyword) => keyword.trim())
+		.filter(Boolean);
+
+type KeywordsTextFieldProps = Omit<ComponentProps<typeof Textarea>, "value" | "onChange"> & {
+	value: string[];
+	onChange: (value: string[]) => void;
+};
+
+// Keywords stay a string[] in the resume data; this field holds the raw text locally so commas and
+// spaces can be typed freely, and pushes the parsed array up on every keystroke.
+function KeywordsTextField({ value, onChange, ...props }: KeywordsTextFieldProps) {
+	const [draft, setDraft] = useState(() => value.join(KEYWORD_SEPARATOR));
+
+	useEffect(() => {
+		const joined = value.join(KEYWORD_SEPARATOR);
+		setDraft((current) => (parseKeywords(current).join(KEYWORD_SEPARATOR) === joined ? current : joined));
+	}, [value]);
+
+	return (
+		<Textarea
+			{...props}
+			rows={4}
+			value={draft}
+			onChange={(event) => {
+				setDraft(event.target.value);
+				onChange(parseKeywords(event.target.value));
+			}}
+		/>
+	);
+}
 
 export function CreateSkillDialog({ data }: DialogProps<"resume.sections.skills.create">) {
 	const closeDialog = useDialogStore((state) => state.closeDialog);
@@ -222,7 +260,7 @@ const SkillForm = withForm({
 							</FormLabel>
 							<FormControl
 								render={
-									<ChipInput
+									<KeywordsTextField
 										value={field.state.value}
 										onChange={(v: string[]) => {
 											field.handleChange(v);
@@ -230,6 +268,9 @@ const SkillForm = withForm({
 									/>
 								}
 							/>
+							<FormDescription>
+								<Trans>Separate each keyword with a comma.</Trans>
+							</FormDescription>
 							<FormMessage errors={field.state.meta.errors} />
 						</FormItem>
 					)}

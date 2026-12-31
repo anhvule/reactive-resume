@@ -36,6 +36,7 @@ import { composeStyles, headerNameLineHeight, resolvePlacementColor } from "../s
 
 type DitgarStyles = Omit<TemplateStyleSlots, "page"> & {
 	page: Style;
+	sidebarBackground: Style;
 	sidebarColumn: Style;
 	sidebarContent: Style;
 	mainColumn: Style;
@@ -91,6 +92,11 @@ export const DitgarPage = ({ page, pageSize, pageMinHeightStyle, showHeader, pag
 			style={composeStyles(styles.page, pageMinHeightStyle, semanticPageStyle)}
 		>
 			<TemplateProvider pageNodeKey={pageNodeKey} styles={styles} colors={colors} features={ditgarFeatures}>
+				{/* The page's vertical margin lives on <Page>, so it repeats on every page react-pdf
+				    spills into. This is the sidebar's only tint: `fixed` paints it behind that margin
+				    on every page, so the band still reaches the top and bottom edges. */}
+				{showSidebar && <View fixed style={styles.sidebarBackground} />}
+
 				{showSidebar && (
 					<View
 						style={composeStyles(styles.sidebarColumn, {
@@ -102,7 +108,11 @@ export const DitgarPage = ({ page, pageSize, pageMinHeightStyle, showHeader, pag
 						{!page.fullWidth && (
 							<SemanticRegionView
 								region="sidebar"
-								style={composeStyles(styles.sidebarContent, { rowGap: metrics.sectionGap })}
+								style={composeStyles(styles.sidebarContent, {
+									// The header is pulled into the page's top margin, so re-add the gap under it.
+									paddingTop: showHeader ? metrics.page.paddingVertical : 0,
+									rowGap: metrics.sectionGap,
+								})}
 							>
 								{regularSidebarSections.map((section) => (
 									<Section key={section} section={section} placement="sidebar" />
@@ -123,7 +133,14 @@ export const DitgarPage = ({ page, pageSize, pageMinHeightStyle, showHeader, pag
 						</SemanticRegionTemplatePartView>
 					)}
 
-					<SemanticRegionView region="main" style={composeStyles(styles.mainContent, { rowGap: metrics.sectionGap })}>
+					<SemanticRegionView
+						region="main"
+						style={composeStyles(styles.mainContent, {
+							// Same as the sidebar: the featured summary sits in the page's top margin.
+							paddingTop: featuredSummarySection ? metrics.page.paddingVertical : 0,
+							rowGap: metrics.sectionGap,
+						})}
+					>
 						{regularMainSections.map((section) => (
 							<Section key={section} section={section} placement="main" />
 						))}
@@ -214,6 +231,10 @@ const useDitgarTemplate = (): DitgarTemplate => {
 			page: {
 				...base.page,
 				flexDirection: r.row,
+				// Vertical page margin belongs on <Page> so react-pdf re-applies it to every page it
+				// spills content onto; padding on an inner column only lands on the first/last slice.
+				paddingTop: metrics.page.paddingVertical,
+				paddingBottom: metrics.page.paddingVertical,
 			},
 			section: {
 				flexDirection: "column",
@@ -238,27 +259,35 @@ const useDitgarTemplate = (): DitgarTemplate => {
 			levelItemActive: {
 				backgroundColor: primary,
 			},
-			sidebarColumn: {
-				flexShrink: 0,
+			sidebarBackground: {
+				position: "absolute",
+				top: -metrics.page.paddingVertical,
+				bottom: -metrics.page.paddingVertical,
+				...r.anchorToStart(0),
+				width: `${metadata.layout.sidebarWidth}%`,
 				backgroundColor: primaryTint,
+			},
+			sidebarColumn: {
+				// No background of its own: `primaryTint` is translucent, so painting it here as well
+				// as on `sidebarBackground` would compound the alpha and darken the column body
+				// relative to the margin bands above and below it.
+				flexShrink: 0,
 			},
 			sidebarContent: {
 				paddingHorizontal: metrics.page.paddingHorizontal,
-				paddingTop: metrics.page.paddingVertical,
-				paddingBottom: metrics.page.paddingVertical,
 			},
 			mainColumn: {
 				flex: 1,
 			},
 			mainContent: {
 				paddingHorizontal: metrics.page.paddingHorizontal,
-				paddingTop: metrics.page.paddingVertical,
-				paddingBottom: metrics.page.paddingVertical,
 			},
 			specialContainer: {
 				backgroundColor: primaryTint,
 				paddingHorizontal: metrics.page.paddingHorizontal,
 				paddingVertical: metrics.page.paddingVertical,
+				// Sits flush against the top edge, above the page's top margin.
+				marginTop: -metrics.page.paddingVertical,
 			},
 			header: {
 				backgroundColor: primary,
@@ -266,6 +295,8 @@ const useDitgarTemplate = (): DitgarTemplate => {
 				paddingHorizontal: metrics.page.paddingHorizontal,
 				paddingVertical: metrics.page.paddingVertical,
 				rowGap: metrics.gapY(0.5),
+				// Sits flush against the top edge, above the page's top margin.
+				marginTop: -metrics.page.paddingVertical,
 			},
 			headerTitle: {},
 			headerIdentity: {
